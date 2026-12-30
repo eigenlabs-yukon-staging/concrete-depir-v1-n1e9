@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^9",
+  "title": "Group-triple cubic scheme at (g, k) = (30, 6) with precomputed subset sums and a shared zero block (computed read addresses): L = 12,055, C = 3,840; S = 3,271,581,696 at W = 2,221,343,680, and W = 4,376,164,480 at S = 2,181,062,656, at n = 10^9",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For all integers g >= 3, k >= 1 and 1 <= G <= 2^k with C(g-1,2) 4^k >= w, with K = 2^k, T = C(g,3), m = g K, n0 = T K^3, w = 32768, the K offsets of a variable group split into G consecutive balanced blocks of sizes s_h (the first K mod G of size ceil(K/G)), Sigma = sum_h (2^{s_h} - 1), Pi = sum_h (2^{s_h} - s_h - 1), m1(W') = ceil(C(W',2) K^2 / w) for 2 <= W' <= g-1, m2(U) = ceil(C(g-1-U,2) K^2 / w) for 0 <= U <= g-3, M = sum m1 + sum m2, and A the number of address gates of proof.md section 0 (an exact procedure-defined count, costs.gp_addr_total): the two-server group-triple scheme of proof.md (query z and z ^ 1_{S_i} for the three variables S_i of index i, answers the discrete partial derivatives A[p] = f(z') ^ f(z' ^ e_p) of f(z) = XOR_i x_i prod_{q in S_i} z_q, reconstruction XOR_{p in S_i} (A1[p] ^ A2[p])) in which each server stores block 0 as an all-zero block and, for every coordinate block h and non-empty subset T of it, the records Y1_{W',h,T}[j K^2 + b K + a] = XOR_{c in T} x[t_j,c,b,a] over the triples t_j with largest group W' and Y2_{U,h,T}[j K^2 + c K + b] = XOR_{a in T} x[t_j,c,b,a] over the triples with smallest group U, as runs of 2^{s_h} - 1 blocks from block 1 (part k of record T at block s + T - 1 for its run start s; structure 2 first; the store ends at its last record bit), and answers by one read per (record, block, part) at address 0 if the block's query bits T are 0 and s + T - 1 otherwise, computed as constant base plus offset by the address subcircuit of proof.md section 4.2, Q_t = XOR of the structure-1 reads, Z_t = XOR of the structure-2 reads, A[u,a] ^= z'_{v,b} Q_t[b][a], A[v,b] ^= z'_{u,a} Q_t[b][a], A[w,c] ^= z'_{v,b} Z_t[c][b], is perfectly correct and perfectly private with exactly S_j = w (1 + Sigma M) - (w m1(g-1) - C(g-1,2) K^2), R_j = G M, B_j = G M and U_j = 2 G T K^2 (worst cases, attained when every block of query bits is non-zero), G_A,j = T K^2 (2G + 4) - m + A, G_P,j = 2 Pi T K^2, C_q,j = C_a,j = m, G_Q = Q(g, k) (the procedure-defined count of proof.md section 4.3, costs.GQ) and G_R = 3m - 1 (costs.gp_point); listed instances (g, k) = (30, 6) with G = 64, 32, 22.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e9",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "group-triple cubic with precomputed subset sums and a shared zero block",
+          "variant": "group-triple (30, 6) + bim-preprocessing (two structures) + zero-block redirect, G = 32 headline",
+          "params": "integers g >= 3, k >= 1, 1 <= G <= 2^k, C(g-1,2) 4^k >= w; w = 32768",
+          "costs_sha256": "e5b91a34823c4206a7bb573bf03c3474c5345c9e36d7ada465478b3e861fbe63",
           "headline_point": {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "gtpz_g30_k6_G32",
+            "n0": "1064304640",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "3271581696",
+              "33280",
+              "33280",
+              "1064304640",
+              "1130824640",
+              "1064304640",
+              "1920",
+              "1920"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "3271581696",
+              "33280",
+              "33280",
+              "1064304640",
+              "1130824640",
+              "1064304640",
+              "1920",
+              "1920"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "6296",
+            "gr": "5759",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
             "kind": "pad",
-            "x": "m23D5",
+            "x": "gtpz_g30_k6_G32",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "9076759",
-            "S": "274877906944",
-            "C": "9076759",
-            "L": "36308680",
-            "P": "1641968041984"
+            "W": "2221343680",
+            "S": "3271581696",
+            "C": "3840",
+            "L": "12055",
+            "P": "4335886336"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 9076759 at n = 10^9 (pad of m23D5).",
+      "statement": "Server work W = 2221343680 at n = 10^9 (pad of gtpz_g30_k6_G32).",
       "score": {
-        "numerator": "9076759",
+        "numerator": "2221343680",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 274877906944 bits at n = 10^9 (pad of m23D5).",
+      "statement": "Per-server storage S = 3271581696 bits at n = 10^9 (pad of gtpz_g30_k6_G32).",
       "score": {
-        "numerator": "274877906944",
+        "numerator": "3271581696",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 9076759 bits at n = 10^9 (pad of m23D5).",
+      "statement": "Per-server communication C = 3840 bits at n = 10^9 (pad of gtpz_g30_k6_G32).",
       "score": {
-        "numerator": "9076759",
+        "numerator": "3840",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 36308680 gates at n = 10^9 (pad of m23D5).",
+      "statement": "Client work L = 12055 gates at n = 10^9 (pad of gtpz_g30_k6_G32).",
       "score": {
-        "numerator": "36308680",
+        "numerator": "12055",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 1641968041984 units at n = 10^9 (pad of m23D5).",
+      "statement": "Preprocessing P = 4335886336 units at n = 10^9 (pad of gtpz_g30_k6_G32).",
       "score": {
-        "numerator": "1641968041984",
+        "numerator": "4335886336",
         "denominator": "1"
       },
       "evidence": [
@@ -123,15 +123,16 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (client: unranking, exhaustive protocol at (3,1), the built query circuit on every valid index and coin string at 8 small cases, witness-certified protocol, closed forms; server: the precomputed store and answer circuits with computed read addresses, every address checked on every value of its block of query bits, exhaustively, linearity-exhaustively and on samples against the direct answer, exact scans of the answer and store circuits, closed forms, and the address subcircuits with exact scans), the listed-point certificates (every address subcircuit of the 3 listed points, branch coverage, unranking block on every valid t, query and reconstruction circuits), and emit the 3 native points, in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
-            "maxLength": 32,
+            "maxLength": 40,
             "enum": [
               "small_case_test",
+              "listed_point_certificate",
               "size"
             ]
           },
@@ -153,6 +154,10 @@
           "k": 9
         },
         {
+          "mode": "listed_point_certificate",
+          "k": 9
+        },
+        {
           "mode": "size",
           "k": 9
         }
@@ -166,47 +171,47 @@
         "k": 9,
         "pts": [
           {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "gtpz_g30_k6_G32",
+            "n0": "1064304640",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "3271581696",
+              "33280",
+              "33280",
+              "1064304640",
+              "1130824640",
+              "1064304640",
+              "1920",
+              "1920"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "3271581696",
+              "33280",
+              "33280",
+              "1064304640",
+              "1130824640",
+              "1064304640",
+              "1920",
+              "1920"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "6296",
+            "gr": "5759",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
           "kind": "pad",
-          "x": "m23D5",
+          "x": "gtpz_g30_k6_G32",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "9076759",
-          "S": "274877906944",
-          "C": "9076759",
-          "L": "36308680",
-          "P": "1641968041984"
+          "W": "2221343680",
+          "S": "3271581696",
+          "C": "3840",
+          "L": "12055",
+          "P": "4335886336"
         }
       }
     }
