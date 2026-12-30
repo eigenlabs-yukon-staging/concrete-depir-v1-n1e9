@@ -1,20 +1,25 @@
-"""Cost script of the starter submission: finite differences with 4 KiB records (rules.md revision 6.4).
+"""Cost script (rules.md revision 6.4): direct sums of finite-difference copies and a split full download.
 
-Standard library only, exact integers, deterministic. It evaluates exactly the expressions of the cost theorem in
-proof.md (§5) and lists the native points of the submission. G_Q is a procedure-defined count (rules §3, §8): the
-gates of the query circuit that build_query constructs. small_case_test() evaluates that same circuit on every input
-at small parameters against a direct computation of what proof.md §4.3 says it computes.
+Standard library only, exact integers, deterministic.  Two scheme families, each evaluated exactly as in proof.md:
 
-Parameters: m (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 32768 copies.
-    r = (D - 1) / 2,  V(m, r) = sum_{s <= r} C(m, s)
-    n0 = w C(m, D)
-    per server (both identical):
-      S = w 2^m,  R = B = V(m, r),  U = w V(m, r),  GA = m,  GP = w Z(m, D),  Cq = m,  Ca = w V(m, r)
-    client:
-      GQ = Q(m, D)                                       (index unranking plus m XORs, §4.3; counted by build_query)
-      GR = sum_{s=2..r} C(m, s) + w (4 V(m, r) - 3) + 3 (w - 1)
-    errors: perfect correctness, perfect privacy.
+Part I  -- finite differences with 4 KiB records (the challenge starter's theorem, reproduced), native point (11, 5).
+  Parameters: m, odd D with 3 <= D <= m/2, k = w = 32768 copies.  r = (D - 1)/2, V(m, r) = sum_{s <= r} C(m, s).
+    n0 = w C(m, D);  per server (identical): S = w 2^m, R = B = V(m, r), U = w V(m, r), GA = m, GP = w Z(m, D),
+    Cq = m, Ca = w V(m, r);  client: GQ = Q(m, D) (procedure-defined, build_query),
+    GR = sum_{s=2..r} C(m, s) + w (4 V(m, r) - 3) + 3 (w - 1);  perfect correctness and privacy.
+
+Part II -- split full download, native points n0 in {848611840, 621529600, 121948672}.
+  Parameters: n0, lam with lam >= 2, n0 > 2^lam, rho := n0 - (R - 1) 2^lam >= 2, R := ceil(n0 / 2^lam).
+    server 1: S = ceil(n0/2), server 2: S = floor(n0/2);  R_j = B_j = ceil(S_j / w), U_j = S_j, G_A = G_P = C_q = 0,
+    C_a = S_j;  client: G_Q = 0, G_R = Dec(lam) + (R - 1)(2^(lam+1) - 1) + (2 rho - 1) + 3 (R - 1),
+    Dec(1) = 0, Dec(k) = 2^k + Dec(ceil(k/2)) + Dec(floor(k/2));  perfect correctness and privacy.
+
+Part III -- nominated direct sums at n = 10^9 (rules section 5.3), X = finite differences (11, 5), Y = split download:
+    (X, 10, Y_848611840, 1), (X, 25, Y_621529600, 1) [headline], (X, 58, Y_121948672, 1).
+
+Modes (stdin JSON): small_case_test_fd, small_case_test_sd, size.
 """
+
 from itertools import combinations
 from math import comb
 
@@ -25,7 +30,7 @@ def V(m, r):
 
 
 def Z(m, D):
-    """Gates of the subset zeta transform from the degree-D layer (§4.1)."""
+    """Gates of the subset zeta transform from the degree-D layer (§I.4.1)."""
     return sum(comb(m - p - 1, t - 1) * (2 ** p - V(p, D - t))
                for p in range(m) for t in range(1, min(D, m - p) + 1))
 
@@ -228,7 +233,7 @@ def build_unrank(c, s_wires, m, D, _trace_out=None, _branch_counts=None):
     shift set `pending_shifts[t*]` (with at most one active shift per path: Rule 3 is gated on
     `not pending_shifts.get(t)`, while Rule 4b at `(p, t, j)` is eligible iff every pending shift
     `j1 in pending_shifts[t]` satisfies either `j1 >= rem_w and j < j1` or `j1 == j and carries[j][1] == 1`),
-    satisfying the whole-range simulation invariant (I1)-(I3) of proof.md §4.3.
+    satisfying the whole-range simulation invariant (I1)-(I3) of proof.md §I.4.3.
     """
     ZERO_L, ONE_L = (ZERO, 0), (ZERO, 1)
 
@@ -528,7 +533,7 @@ def build_unrank(c, s_wires, m, D, _trace_out=None, _branch_counts=None):
     return [w_id if neg == 0 else c.NOT(w_id) for w_id, neg in member_lits]
 
 def build_query(m, D):
-    """The query circuit of proof.md §4.3: inputs the rank s (b = ceil(log2 C(m, D)) wires, least significant first)
+    """The query circuit of proof.md §I.4.3: inputs the rank s (b = ceil(log2 C(m, D)) wires, least significant first)
     and the mask z (m wires); outputs v = 1_S (m wires) and q2 = z XOR v (m wires).
     Returns (circuit, s wires, z wires, v outputs, q2 outputs)."""
     c = Circuit()
@@ -547,7 +552,7 @@ _Q = {}
 
 
 def Q(m, D):
-    """GQ: the number of gates of build_query(m, D) that feed an output (§4.3)."""
+    """GQ: the number of gates of build_query(m, D) that feed an output (§I.4.3)."""
     if (m, D) not in _Q:
         c, _, _, v, q2 = build_query(m, D)
         _Q[(m, D)] = c.size(q2 + v)
@@ -594,7 +599,7 @@ def colex_subsets(m, D):
 # multi-step Rule 4b ((14, 7)) and interval/block hull collapses ((15, 3)).
 SMALL_CASES = [(6, 3), (7, 3), (8, 3), (9, 3), (10, 3), (10, 5), (11, 3), (11, 5), (14, 7), (15, 3)]
 
-# Supplementary high-degree / launch-scale functional checks (not claimed for §8.5 branch coverage).
+# Supplementary high-degree / listed-scale functional checks (not claimed for rules §8.5 branch coverage).
 REGIME_CASES = [(16, 5), (18, 9), (20, 7), (23, 5), (27, 11), (40, 17), (46, 13), (65, 29), (74, 25)]
 
 
@@ -612,7 +617,7 @@ def _rep_bits(val, width, times):
 
 
 def check_unrank_invariant(m, D):
-    """Mechanically verify the whole-range simulation invariant (I1)-(I3) of proof.md §4.3
+    """Mechanically verify the whole-range simulation invariant (I1)-(I3) of proof.md §I.4.3
     on EVERY valid rank s in [0, C(m, D)) and EVERY step p = m - 1 .. 0 of build_unrank(m, D)."""
     cap = comb(m, D)
     c = Circuit()
@@ -712,7 +717,7 @@ def branch_coverage_report(cases=SMALL_CASES, target_params=None):
 
 def small_case_test(cases=SMALL_CASES, regime_cases=None, verbose=False):
     """Exhaustively verify every (m, D) in `cases`:
-      1. Mechanically checks the simulation invariant (I1)-(I3) of proof.md §4.3 on every rank s < C(m, D)
+      1. Mechanically checks the simulation invariant (I1)-(I3) of proof.md §I.4.3 on every rank s < C(m, D)
          and every step p = m - 1 .. 0 (covering (6, 3, 3) within the exhaustive sweep).
       2. Builds the exact counted query circuit `build_query(m, D)` and evaluates it exhaustively on EVERY
          valid input — every rank s < C(m, D) and every mask z in {0, 1}^m — via chunked bit-slicing,
@@ -806,7 +811,7 @@ def small_case_test(cases=SMALL_CASES, regime_cases=None, verbose=False):
             checked += 2 * m
     return checked
 
-# ----------------------------------------------------------------------------- the cost theorem (§5)
+# ----------------------------------------------------------------------------- the cost theorem (§I.5)
 def point(m, D, w=W):
     if D % 2 == 0 or D < 3 or 2 * D > m:
         raise ValueError("needs odd D with 3 <= D <= m/2")
@@ -819,47 +824,408 @@ def point(m, D, w=W):
                 GQ=Q(m, D), GR=GR, kc="perfect", kp="perfect")
 
 
-# The native points this submission declares: for each grid size n = 10^9..10^24, the instance whose padded or
-# copied form has the fewest server work W within S <= 16 n, and the one with the fewest W within the storage cap
-# (31 distinct instances).
-PARAMS = [(16, 5), (20, 7), (23, 5), (23, 9), (27, 11), (29, 5), (29, 7), (32, 13), (33, 9), (35, 15), (36, 9),
-          (36, 15), (40, 17), (41, 11), (41, 17), (43, 13), (45, 19), (46, 13), (51, 15), (52, 23), (53, 17),
-          (53, 23), (56, 17), (56, 25), (60, 19), (61, 27), (64, 21), (65, 29), (66, 21), (70, 23), (74, 25)]
+# The finite-difference native point this submission declares: (11, 5).
+PARAMS = [(11, 5)]
 
 
 def native_points(grid_sizes=None, cap=None, w=W):
     return [point(m, D, w) for m, D in PARAMS]
-# --- Yukon llm-verifier Docker initial_runs entrypoint (stdin JSON -> stdout JSON) ---
+
+
+# ============================================================================= Part II: split full download
+
+
+# ----------------------------------------------------------------------------- gate builder
+class SDCircuit:
+    """Any function of <= 2 input bits is one gate; constants folded, identical gates merged."""
+
+    def __init__(self):
+        self.nodes = []          # ("in",) | ("g", table, a, b) | ("not", a)
+        self.memo = {}
+        self.inputs = []
+
+    def input(self):
+        self.nodes.append(("in",))
+        self.inputs.append(len(self.nodes) - 1)
+        return len(self.nodes) - 1
+
+    def NOT(self, a):
+        if a == ZERO:
+            return ONE
+        if a == ONE:
+            return ZERO
+        if self.nodes[a][0] == "not":
+            return self.nodes[a][1]
+        key = ("not", a)
+        if key not in self.memo:
+            self.nodes.append(key)
+            self.memo[key] = len(self.nodes) - 1
+        return self.memo[key]
+
+    def gate(self, table, a, b):
+        """table bit (2*x + y) is f(x, y)."""
+        f = lambda x, y: (table >> (2 * x + y)) & 1
+        consts = {ZERO: 0, ONE: 1}
+        if a in consts and b in consts:
+            return ONE if f(consts[a], consts[b]) else ZERO
+        if a in consts or b in consts:
+            if a in consts:
+                g0, g1, w = f(consts[a], 0), f(consts[a], 1), b
+            else:
+                g0, g1, w = f(0, consts[b]), f(1, consts[b]), a
+            if g0 == g1:
+                return ONE if g0 else ZERO
+            return w if (g0, g1) == (0, 1) else self.NOT(w)
+        if a == b:
+            g0, g1 = f(0, 0), f(1, 1)
+            if g0 == g1:
+                return ONE if g0 else ZERO
+            return a if (g0, g1) == (0, 1) else self.NOT(a)
+        if a > b:
+            a, b = b, a
+            table = sum(((table >> (2 * y + x)) & 1) << (2 * x + y) for x in (0, 1) for y in (0, 1))
+        if table == 0b1100:                          # depends on one argument only
+            return a
+        if table == 0b1010:
+            return b
+        if table == 0b0011:
+            return self.NOT(a)
+        if table == 0b0101:
+            return self.NOT(b)
+        if table == 0:
+            return ZERO
+        if table == 0b1111:
+            return ONE
+        key = ("g", table, a, b)
+        if key not in self.memo:
+            self.nodes.append(key)
+            self.memo[key] = len(self.nodes) - 1
+        return self.memo[key]
+
+    def AND(self, a, b): return self.gate(0b1000, a, b)
+    def OR(self, a, b): return self.gate(0b1110, a, b)
+    def XOR(self, a, b): return self.gate(0b0110, a, b)
+
+    def MUX(self, s, a, b):
+        """s ? b : a  as  a XOR (s AND (a XOR b)): 3 gates (reference_circuits.Circuit.MUX)."""
+        return self.XOR(a, self.AND(s, self.XOR(a, b)))
+
+    def reachable(self, outputs):
+        seen, stack = set(), [o for o in outputs if o >= 0]
+        while stack:
+            v = stack.pop()
+            if v in seen:
+                continue
+            seen.add(v)
+            nd = self.nodes[v]
+            if nd[0] == "g":
+                stack += [u for u in nd[2:] if u >= 0]
+            elif nd[0] == "not" and nd[1] >= 0:
+                stack.append(nd[1])
+        return seen
+
+    def size(self, outputs):
+        return sum(1 for v in self.reachable(outputs) if self.nodes[v][0] != "in")
+
+
+def sd_eval_table(t, a, b, mask):
+    out = 0
+    if t & 1: out |= ~a & ~b
+    if t & 2: out |= ~a & b
+    if t & 4: out |= a & ~b
+    if t & 8: out |= a & b
+    return out & mask
+
+
+def sd_evaluate_sliced(c, columns, outputs, mask, override=None):
+    """Bit-sliced evaluation; columns maps input node -> int column.  override: {node: column}."""
+    val = {ZERO: 0, ONE: mask}
+    val.update(columns)
+    for v, nd in enumerate(c.nodes):
+        if override and v in override:
+            val[v] = override[v]
+            continue
+        if nd[0] == "g":
+            val[v] = sd_eval_table(nd[1], val[nd[2]], val[nd[3]], mask)
+        elif nd[0] == "not":
+            val[v] = ~val[nd[1]] & mask
+    return [val[o] for o in outputs], val
+
+
+# ----------------------------------------------------------------------------- reconstruction circuit
+def sd_build_mux_tree(c, items, t):
+    """reference_circuits.build_mux_tree for 1-bit strings: select items[h] by index wires t (LSB first)."""
+    items = list(items)
+    level = 0
+    while len(items) > 1:
+        nxt = [c.MUX(t[level], items[a], items[a + 1]) for a in range(0, len(items) - 1, 2)]
+        if len(items) % 2:
+            nxt.append(items[-1])
+        items, level = nxt, level + 1
+    return items[0]
+
+
+def sd_build_decoder(c, bits):
+    """All 2^k minterms of bits (LSB first) as gates; for k = 1 the minterms are signed literals.
+
+    Returns list of signed literals (wire, polarity) indexed by value b; for k >= 2 every polarity is +1.
+    A k-bit decoder (k >= 2) splits bits into the low ceil(k/2) and high floor(k/2) bits, builds both
+    sub-decoders, and ANDs every pair: minterm(b) = lo(b mod 2^ceil(k/2)) AND hi(b >> ceil(k/2)).  An AND
+    of two signed literals is one gate whose truth table absorbs the polarities.
+    """
+    k = len(bits)
+    if k == 1:
+        return [(bits[0], 0), (bits[0], 1)]          # value 0 -> NOT x (polarity 0), value 1 -> x
+    k1 = (k + 1) // 2
+    lo = sd_build_decoder(c, bits[:k1])
+    hi = sd_build_decoder(c, bits[k1:])
+    out = []
+    for b in range(1 << k):
+        (u, pu), (v, pv) = lo[b & ((1 << k1) - 1)], hi[b >> k1]
+        table = 1 << (2 * pu + pv)                   # f(x, y) = [x == pu and y == pv]
+        out.append((c.gate(table, u, v), 1))
+    return out
+
+
+def sd_params_ok(n0, lam):
+    if lam < 2 or n0 <= (1 << lam):
+        return False
+    R = -(-n0 // (1 << lam))
+    rho = n0 - (R - 1) * (1 << lam)
+    return rho >= 2
+
+
+def sd_build_select(n0, lam):
+    """Client reconstruction: from x = a_1 || a_2 (n0 wires) and the index (ell wires) output x_i.
+
+    i = h * 2^lam + l.  L_b = [l = b] by the decoder; row value z_a = OR_{b} (L_b AND x[a 2^lam + b]) over the
+    b with a 2^lam + b < n0 (an OR chain); output = mux tree over z_0 .. z_{R-1} indexed by h.
+    """
+    assert sd_params_ok(n0, lam)
+    c = SDCircuit()
+    x = [c.input() for _ in range(n0)]
+    ell = max(1, (n0 - 1).bit_length())
+    idx = [c.input() for _ in range(ell)]
+    L = [u for (u, _) in sd_build_decoder(c, idx[:lam])]
+    R = -(-n0 // (1 << lam))
+    z = []
+    for a in range(R):
+        acc = None
+        for b in range(1 << lam):
+            u = a * (1 << lam) + b
+            if u >= n0:
+                break
+            term = c.AND(L[b], x[u])
+            acc = term if acc is None else c.OR(acc, term)
+        z.append(acc)
+    out = sd_build_mux_tree(c, z, idx[lam:])
+    return c, x, idx, out
+
+
+# ----------------------------------------------------------------------------- closed forms
+def sd_Dec(k):
+    return 0 if k == 1 else (1 << k) + sd_Dec((k + 1) // 2) + sd_Dec(k // 2)
+
+
+def sd_GR(n0, lam):
+    R = -(-n0 // (1 << lam))
+    rho = n0 - (R - 1) * (1 << lam)
+    return sd_Dec(lam) + (R - 1) * ((1 << (lam + 1)) - 1) + (2 * rho - 1) + 3 * (R - 1)
+
+
+def sd_point(n0, lam):
+    assert sd_params_ok(n0, lam)
+    servers = []
+    for S in ((n0 + 1) // 2, n0 // 2):
+        Rj = -(-S // W)
+        servers.append(dict(S=S, R=Rj, B=Rj, U=S, GA=0, GP=0, Cq=0, Ca=S))
+    return dict(family="split-download", params=dict(n0=n0, lam=lam), n0=n0, servers=servers,
+                GQ=0, GR=sd_GR(n0, lam), kc="perfect", kp="perfect")
+
+
+SD_PARAMS = [(848611840, 15), (621529600, 15), (121948672, 14)]
+
+
+def sd_native_points():
+    return [sd_point(n0, lam) for n0, lam in SD_PARAMS]
+
+
+# ----------------------------------------------------------------------------- small-case test
+SD_SMALL_CASES = [(n0, lam) for lam in (2, 3) for n0 in range((1 << lam) + 1, 15) if sd_params_ok(n0, lam)] + [(18, 4)]
+# larger cases: every index i < n0 against the databases 0, 1^n0, e_i, NOT e_i and 8 pseudo-random databases
+SD_PATTERN_CASES = [(n0, lam) for lam in range(4, 8) for n0 in ((1 << lam) + 2, (1 << lam) * 3 - 1, (1 << lam) * 5)
+                 if sd_params_ok(n0, lam)]
+
+
+def _sd_exhaustive(n0, lam, odc=True):
+    """Every database x in {0,1}^n0 and every index i < n0 (bit-sliced over (i, x))."""
+    c, x, idx, out = sd_build_select(n0, lam)
+    nx = 1 << n0
+    ntot = n0 * nx
+    mask = (1 << ntot) - 1
+    cols = {}
+    # column position p = i * 2^n0 + xv
+    for u in range(n0):
+        pat = 0
+        for xv in range(nx):
+            if (xv >> u) & 1:
+                pat |= 1 << xv
+        col = 0
+        for i in range(n0):
+            col |= pat << (i * nx)
+        cols[x[u]] = col
+    for bit, wv in enumerate(idx):
+        col = 0
+        for i in range(n0):
+            if (i >> bit) & 1:
+                col |= ((1 << nx) - 1) << (i * nx)
+        cols[wv] = col
+    expect = 0
+    for i in range(n0):
+        expect |= (cols[x[i]] >> (i * nx) & ((1 << nx) - 1)) << (i * nx)
+    (got,), val = sd_evaluate_sliced(c, cols, [out], mask)
+    assert got == expect, ("wrong output", n0, lam)
+    reach = c.reachable([out])
+    gates = [v for v in reach if c.nodes[v][0] != "in"]
+    assert all(c.nodes[v][0] == "g" for v in gates), "unexpected NOT gate"
+    assert len(gates) == sd_GR(n0, lam), ("count", n0, lam, len(gates), sd_GR(n0, lam))
+    removable = []
+    if odc:
+        for g in gates:
+            _, a, b = c.nodes[g][1:]
+            for rep in (0, mask, val[a], ~val[a] & mask, val[b], ~val[b] & mask):
+                (o2,), _ = sd_evaluate_sliced(c, cols, [out], mask, override={g: rep})
+                if o2 == got:
+                    removable.append(g)
+                    break
+    assert not removable, ("removable gates", n0, lam, removable)
+    if odc:
+        # stricter reviewer standard: no gate equals another existing non-descendant wire or its negation on all
+        # valid executions
+        cons = {v: [] for v in reach}
+        for v in reach:
+            if c.nodes[v][0] == "g":
+                for u in c.nodes[v][2:]:
+                    if u >= 0:
+                        cons[u].append(v)
+        byval = {}
+        for v in reach:
+            byval.setdefault(val[v], []).append(v)
+        for g in gates:
+            cands = [u for u in byval.get(val[g], []) + byval.get(~val[g] & mask, []) if u != g]
+            if cands:
+                desc, st = set(), [g]
+                while st:
+                    v = st.pop()
+                    for y in cons[v]:
+                        if y not in desc:
+                            desc.add(y)
+                            st.append(y)
+                assert all(u in desc for u in cands), ("gate equals another wire", n0, lam, g)
+    return n0 * nx
+
+
+def _sd_patterns(n0, lam):
+    c, x, idx, out = sd_build_select(n0, lam)
+    ell = len(idx)
+    seed = 0x9E3779B97F4A7C15
+    rnd = []
+    for _ in range(8):
+        v = 0
+        for u in range(n0):
+            seed = (seed * 6364136223846793005 + 1442695040888963407) % (1 << 64)
+            v |= (seed >> 63) << u
+        rnd.append(v)
+    full = (1 << n0) - 1
+    checks = 0
+    for i in range(n0):
+        dbs = [0, full, 1 << i, full ^ (1 << i)] + rnd
+        nd = len(dbs)
+        mask = (1 << nd) - 1
+        cols = {x[u]: sum(((db >> u) & 1) << k for k, db in enumerate(dbs)) for u in range(n0)}
+        for bit, wv in enumerate(idx):
+            cols[wv] = mask if (i >> bit) & 1 else 0
+        (got,), _ = sd_evaluate_sliced(c, cols, [out], mask)
+        assert got == cols[x[i]], ("pattern check", n0, lam, i)
+        checks += nd
+    return checks
+
+
+def sd_small_case_test(verbose=False):
+    checked = 0
+    for n0, lam in SD_SMALL_CASES:
+        checked += _sd_exhaustive(n0, lam)
+    pattern_checks = 0
+    for n0, lam in SD_PATTERN_CASES:
+        pattern_checks += _sd_patterns(n0, lam)
+    # gate count of the built circuit against the closed form on a wider range (no exhaustive evaluation)
+    counted = 0
+    for lam in range(2, 9):
+        for n0 in list(range((1 << lam) + 1, (1 << lam) * 6 + 3)) + [(1 << lam) * 37 + 5]:
+            if sd_params_ok(n0, lam):
+                c, x, idx, out = sd_build_select(n0, lam)
+                assert c.size([out]) == sd_GR(n0, lam), (n0, lam)
+                counted += 1
+    # large-lam instances with the last-row lengths of the listed points (rho = 18944 at lam = 15, rho = 2560 at
+    # lam = 14), plus a rho = 2 instance
+    for n0, lam in [(3 * (1 << 15) + 18944, 15), (2 * (1 << 15) + 2, 15), (3 * (1 << 14) + 2560, 14)]:
+        c, x, idx, out = sd_build_select(n0, lam)
+        assert c.size([out]) == sd_GR(n0, lam), (n0, lam)
+        counted += 1
+    for n0, lam in SD_PARAMS:
+        assert sd_params_ok(n0, lam)
+    return {"exhaustive_cases": len(SD_SMALL_CASES), "exhaustive_executions": checked,
+            "pattern_cases": len(SD_PATTERN_CASES), "pattern_executions": pattern_checks,
+            "closed_form_count_checks": counted}
+
+# ============================================================================= Part III: points and nominations
+def fd_id(p):
+    return "m%dD%d" % (p["params"]["m"], p["params"]["D"])
+
+
+def sd_id(p):
+    return "sd_n%d_l%d" % (p["params"]["n0"], p["params"]["lam"])
+
+
+def all_native_points():
+    return [(fd_id(p), p) for p in native_points()] + [(sd_id(p), p) for p in sd_native_points()]
+
+
+# (X id, a, Y id, b) at n = 10^9
+NOMINATIONS = [("m11D5", 10, "sd_n848611840_l15", 1),
+               ("m11D5", 25, "sd_n621529600_l15", 1),
+               ("m11D5", 58, "sd_n121948672_l14", 1)]
+
+
+def nominations(n=10 ** 9):
+    pts = dict(all_native_points())
+    out = []
+    for x, a, y, b in NOMINATIONS:
+        assert a * pts[x]["n0"] + b * pts[y]["n0"] >= n
+        out.append(dict(n=n, X=x, a=a, Y=y, b=b))
+    return out
+
+
 def _yukon_entrypoint():
     import json as _json, sys as _sys
     raw = _sys.stdin.read().strip()
-    if not raw:
-        for p in native_points():
-            s = p["servers"][0]
-            Wv = W * s["R"] + s["GA"]
-            print(p["params"], "n0=%.3g" % p["n0"], "W=%.4g" % Wv, "S=%.4g" % s["S"],
-                  "C=%.4g" % (s["Cq"] + s["Ca"]), "L=%.4g" % (p["GQ"] + p["GR"]),
-                  "P=%.4g" % (s["S"] + s["GP"]))
-        return
-    req = _json.loads(raw)
+    req = _json.loads(raw) if raw else {"mode": "size", "k": 9}
     mode = req.get("mode")
-    if mode == "small_case_test":
-        checked = small_case_test()
-        out = {"mode": "small_case_test", "passed": True, "checked": checked}
-        bcr = globals().get("branch_coverage_report")
-        if callable(bcr):
-            rows = bcr()
-            out["branches_covered"] = all(r["exhaustive_firings"] > 0 for r in rows if r["params_firings"] > 0)
-            out["branch_coverage"] = rows
+    if mode == "small_case_test_fd":
+        out = {"mode": mode, "passed": True, "checked": small_case_test()}
+        rows = branch_coverage_report()
+        out["branches_covered"] = all(r["exhaustive_firings"] > 0 for r in rows if r["params_firings"] > 0)
+        out["branch_coverage"] = rows
         print(_json.dumps(out))
+    elif mode == "small_case_test_sd":
+        print(_json.dumps({"mode": mode, "passed": True, "checked": sd_small_case_test()}))
     elif mode == "size":
-        k = int(req["k"])
-        pts = native_points()
+        k = int(req.get("k", 9))
         out = []
-        for p in pts:
+        for pid, p in all_native_points():
             s1, s2 = p["servers"][0], p["servers"][1]
             out.append({
-                "id": f"m{p['params']['m']}D{p['params']['D']}",
+                "id": pid,
                 "n0": str(p["n0"]),
                 "s1": [str(s1[f]) for f in ("S", "R", "B", "U", "GA", "GP", "Cq", "Ca")],
                 "s2": [str(s2[f]) for f in ("S", "R", "B", "U", "GA", "GP", "Cq", "Ca")],
@@ -867,9 +1233,10 @@ def _yukon_entrypoint():
                 "kc": "p" if p["kc"] == "perfect" else str(p["kc"]),
                 "kp": "p" if p["kp"] == "perfect" else str(p["kp"]),
             })
-        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out}))
+        sums = [{"n": str(s["n"]), "x": s["X"], "a": str(s["a"]), "y": s["Y"], "b": str(s["b"])} for s in nominations()]
+        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out, "sums": sums}))
     else:
-        raise ValueError(f"unknown mode: {mode}")
+        raise ValueError("unknown mode: %r" % mode)
 
 
 if __name__ == "__main__":
