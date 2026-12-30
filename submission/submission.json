@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^9",
+  "title": "Cube scheme with precomputed subset sums (CGKS d=3 + Beimel-Ishai-Malkin): 18 points with C = 6,004 and L = 15,295, W from 2,007,948,358 down to 216,910,918 at n = 10^9",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For all integers k1, k2 >= 1, K3 >= 2 with (ceil(log2 K3), K3) admissible (proof.md section 0) and t >= 2, with K1 = 2^k1, K2 = 2^k2, n0 = K1 K2 K3, w = 32768, m1 = ceil(K1 K2/w), m2 = ceil(K2 K3/w), the c-coordinates cut into G1 = ceil(K3/t) and the a-coordinates into G2 = ceil(K1/t) consecutive groups of t (the last possibly shorter), Sigma1, Sigma2 the sums of 2^(group size) and Pi1, Pi2 the sums of (2^s - s - 1) over the groups of c resp. a: the two-server cube scheme of proof.md (CGKS dimension 3: queries (alpha, beta, gamma) and (alpha ^ e_a, beta ^ e_b, gamma ^ e_c), answers the flip vectors F_A, F_B, F_C, reconstruction by XOR of six selected bits) in which each server stores the subset-sum records Y1_{g,T}[b K1 + a] = XOR_{c in T} x[c,b,a] for every group g of c and subset T, and Y2_{g,T}[c K2 + b] = XOR_{a in T} x[c,b,a] for every group g of a and subset T, as aligned blocks with part k of record (g, T) at block base(g, k) + T, and answers by one read per (group, part) at constant base with the group's gamma' (resp. alpha') query bits as offset, Y = XOR of the structure-1 reads, Z = XOR of the structure-2 reads, F_B[b] = XOR_a alpha'_a Y[b,a], F_A[a] = XOR_b beta'_b Y[b,a], F_C[c] = XOR_b beta'_b Z[c,b], is perfectly correct and perfectly private, with exactly S_j = w (m1 Sigma1 + m2 Sigma2) - (w m1 - K1 K2) (structure 2 stored first, the store ending at the last record bit), R_j = B_j = G1 m1 + G2 m2, U_j = G1 K1 K2 + G2 K2 K3, G_A,j = (G1 + 3) K1 K2 + G2 K2 K3 + (K2 - 1) K3 - K1 - K2, G_P,j = Pi1 K1 K2 + Pi2 K2 K3, C_q,j = C_a,j = K1 + K2 + K3, G_Q = Dec(k1) + K1 + Dec(k2) + K2 + RDec(k3, K3) + K3 and G_R = 3 (K1 + K2 + K3) - 1 (RDec and Dec as in proof.md section 0; costs.pc_point); listed instances (k1, k2, K3) = (10, 10, 954) with t = 2, ..., 19.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e9",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "cube-3 with precomputed subset sums",
+          "variant": "cgks-cube-3 + bim-preprocessing (two structures), t = 2 headline",
+          "params": "integers k1, k2 >= 1, K3 >= 2 admissible, t >= 2; w = 32768",
+          "costs_sha256": "326681d593bea3ac839c91f9b3d921e0cdcf2db9ba0c0505832552bac579f77e",
           "headline_point": {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "pcube_1024_1024_954_t2",
+            "n0": "1000341504",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "4013948928",
+              "30624",
+              "30624",
+              "1000341504",
+              "1004461126",
+              "1000341504",
+              "3002",
+              "3002"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "4013948928",
+              "30624",
+              "30624",
+              "1000341504",
+              "1004461126",
+              "1000341504",
+              "3002",
+              "3002"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "6290",
+            "gr": "9005",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
             "kind": "pad",
-            "x": "m23D5",
+            "x": "pcube_1024_1024_954_t2",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "9076759",
-            "S": "274877906944",
-            "C": "9076759",
-            "L": "36308680",
-            "P": "1641968041984"
+            "W": "2007948358",
+            "S": "4013948928",
+            "C": "6004",
+            "L": "15295",
+            "P": "5014290432"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 9076759 at n = 10^9 (pad of m23D5).",
+      "statement": "Server work W = 2007948358 at n = 10^9 (pad of pcube_1024_1024_954_t2).",
       "score": {
-        "numerator": "9076759",
+        "numerator": "2007948358",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 274877906944 bits at n = 10^9 (pad of m23D5).",
+      "statement": "Per-server storage S = 4013948928 bits at n = 10^9 (pad of pcube_1024_1024_954_t2).",
       "score": {
-        "numerator": "274877906944",
+        "numerator": "4013948928",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 9076759 bits at n = 10^9 (pad of m23D5).",
+      "statement": "Per-server communication C = 6004 bits at n = 10^9 (pad of pcube_1024_1024_954_t2).",
       "score": {
-        "numerator": "9076759",
+        "numerator": "6004",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 36308680 gates at n = 10^9 (pad of m23D5).",
+      "statement": "Client work L = 15295 gates at n = 10^9 (pad of pcube_1024_1024_954_t2).",
       "score": {
-        "numerator": "36308680",
+        "numerator": "15295",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 1641968041984 units at n = 10^9 (pad of m23D5).",
+      "statement": "Preprocessing P = 5014290432 units at n = 10^9 (pad of pcube_1024_1024_954_t2).",
       "score": {
-        "numerator": "1641968041984",
+        "numerator": "5014290432",
         "denominator": "1"
       },
       "evidence": [
@@ -123,15 +123,16 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (client decoders, exhaustive and witness-certified client protocol, closed forms; precomputed store/answer circuits: exhaustive, linearity-exhaustive and sampled answer checks against the direct trilinear formula with read-address checks and exact removable-gate scans of the answer and store circuits, closed forms), listed_point_client_certificate() (client circuits at the listed point), and emit the 18 native points, in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
-            "maxLength": 32,
+            "maxLength": 40,
             "enum": [
               "small_case_test",
+              "listed_point_client_certificate",
               "size"
             ]
           },
@@ -153,6 +154,10 @@
           "k": 9
         },
         {
+          "mode": "listed_point_client_certificate",
+          "k": 9
+        },
+        {
           "mode": "size",
           "k": 9
         }
@@ -166,47 +171,47 @@
         "k": 9,
         "pts": [
           {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "pcube_1024_1024_954_t2",
+            "n0": "1000341504",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "4013948928",
+              "30624",
+              "30624",
+              "1000341504",
+              "1004461126",
+              "1000341504",
+              "3002",
+              "3002"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "4013948928",
+              "30624",
+              "30624",
+              "1000341504",
+              "1004461126",
+              "1000341504",
+              "3002",
+              "3002"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "6290",
+            "gr": "9005",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
           "kind": "pad",
-          "x": "m23D5",
+          "x": "pcube_1024_1024_954_t2",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "9076759",
-          "S": "274877906944",
-          "C": "9076759",
-          "L": "36308680",
-          "P": "1641968041984"
+          "W": "2007948358",
+          "S": "4013948928",
+          "C": "6004",
+          "L": "15295",
+          "P": "5014290432"
         }
       }
     }
