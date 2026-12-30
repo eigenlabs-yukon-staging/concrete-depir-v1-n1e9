@@ -1,4 +1,4 @@
-"""Cost script of the starter submission: finite differences with 4 KiB records (rules.md revision 6.4).
+"""Cost script: finite differences with 4 KiB records (rules.md revision 6.4); the starter's theorem at the instances (19, 5) and (7, 3).
 
 Standard library only, exact integers, deterministic. It evaluates exactly the expressions of the cost theorem in
 proof.md (§5) and lists the native points of the submission. G_Q is a procedure-defined count (rules §3, §8): the
@@ -819,12 +819,9 @@ def point(m, D, w=W):
                 GQ=Q(m, D), GR=GR, kc="perfect", kp="perfect")
 
 
-# The native points this submission declares: for each grid size n = 10^9..10^24, the instance whose padded or
-# copied form has the fewest server work W within S <= 16 n, and the one with the fewest W within the storage cap
-# (31 distinct instances).
-PARAMS = [(16, 5), (20, 7), (23, 5), (23, 9), (27, 11), (29, 5), (29, 7), (32, 13), (33, 9), (35, 15), (36, 9),
-          (36, 15), (40, 17), (41, 11), (41, 17), (43, 13), (45, 19), (46, 13), (51, 15), (52, 23), (53, 17),
-          (53, 23), (56, 17), (56, 25), (60, 19), (61, 27), (64, 21), (65, 29), (66, 21), (70, 23), (74, 25)]
+# The native points this submission declares: (19, 5) (3 copies give the fewest W within S <= 64 n at n = 10^9)
+# and (7, 3) (872 copies give the fewest W within S <= 4 n at n = 10^9).
+PARAMS = [(19, 5), (7, 3)]
 
 
 def native_points(grid_sizes=None, cap=None, w=W):
