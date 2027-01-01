@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^9",
+  "title": "Packed cubic components at one orthogonal-array clique address at n = 10^9",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For the single tuple (h,b,d,low_bits) = (21, 32, 23, 2), a=1, p=b, the two-server packed orthogonal-array cubic scheme of proof.md is perfectly correct and perfectly private, and its per-server quantities (S, B, R, U, G_A, G_P, C_q, C_a) and client gate counts G_Q, G_R are exactly those of proof.md section 0 and costs.py; at n = 10^9 it emits the native point p0 = (21, 32, 23, 2).",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e9",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "grouped-cubic-gradient",
+          "variant": "packed-clique-address",
+          "params": "(h,b,d,low_bits) = (21, 32, 23, 2), a=1, p=b",
+          "costs_sha256": "8104c714ccd77af854b8ac756dfa81c030987d22a044fdb19258948b4d5e747e",
           "headline_point": {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "p0",
+            "n0": "1002373120",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "70368744160352",
+              "1024",
+              "1024",
+              "15826944",
+              "15811488",
+              "33135472957440",
+              "672",
+              "15456"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "70368744160352",
+              "1024",
+              "1024",
+              "15826944",
+              "15811488",
+              "33135472957440",
+              "672",
+              "15456"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "3319",
+            "gr": "46390",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
             "kind": "pad",
-            "x": "m23D5",
+            "x": "p0",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "9076759",
-            "S": "274877906944",
-            "C": "9076759",
-            "L": "36308680",
-            "P": "1641968041984"
+            "W": "49365920",
+            "S": "70368744160352",
+            "C": "16128",
+            "L": "49709",
+            "P": "103504217117792"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 9076759 at n = 10^9 (pad of m23D5).",
+      "statement": "Server work W = 49365920 at n = 10^9 (pad of p0).",
       "score": {
-        "numerator": "9076759",
+        "numerator": "49365920",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 274877906944 bits at n = 10^9 (pad of m23D5).",
+      "statement": "Per-server storage S = 70368744160352 bits at n = 10^9 (pad of p0).",
       "score": {
-        "numerator": "274877906944",
+        "numerator": "70368744160352",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 9076759 bits at n = 10^9 (pad of m23D5).",
+      "statement": "Per-server communication C = 16128 bits at n = 10^9 (pad of p0).",
       "score": {
-        "numerator": "9076759",
+        "numerator": "16128",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 36308680 gates at n = 10^9 (pad of m23D5).",
+      "statement": "Client work L = 49709 gates at n = 10^9 (pad of p0).",
       "score": {
-        "numerator": "36308680",
+        "numerator": "49709",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 1641968041984 units at n = 10^9 (pad of m23D5).",
+      "statement": "Preprocessing P = 103504217117792 units at n = 10^9 (pad of p0).",
       "score": {
-        "numerator": "1641968041984",
+        "numerator": "103504217117792",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive small instances and branch coverage), emit the native points and converted scores used at this size (G_Q and G_R built gate by gate), and certify the emitted query circuit (repair equivalence on every valid index; all-wire refutation from certificates/).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -132,7 +132,8 @@
             "maxLength": 32,
             "enum": [
               "small_case_test",
-              "size"
+              "size",
+              "certify"
             ]
           },
           "k": {
@@ -155,6 +156,10 @@
         {
           "mode": "size",
           "k": 9
+        },
+        {
+          "mode": "certify",
+          "k": 9
         }
       ]
     }
@@ -166,47 +171,47 @@
         "k": 9,
         "pts": [
           {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "p0",
+            "n0": "1002373120",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "70368744160352",
+              "1024",
+              "1024",
+              "15826944",
+              "15811488",
+              "33135472957440",
+              "672",
+              "15456"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "70368744160352",
+              "1024",
+              "1024",
+              "15826944",
+              "15811488",
+              "33135472957440",
+              "672",
+              "15456"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "3319",
+            "gr": "46390",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
           "kind": "pad",
-          "x": "m23D5",
+          "x": "p0",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "9076759",
-          "S": "274877906944",
-          "C": "9076759",
-          "L": "36308680",
-          "P": "1641968041984"
+          "W": "49365920",
+          "S": "70368744160352",
+          "C": "16128",
+          "L": "49709",
+          "P": "103504217117792"
         }
       }
     }
