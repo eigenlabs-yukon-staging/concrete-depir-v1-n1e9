@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^9",
+  "title": "Prime-field packing for grouped cubic retrieval at n = 10^9",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "Only for (h,b,d,w,n0)=(21,37,15,32768,1010527350) in proof.md section 1, the two-server protocol has perfect correctness and perfect one-server privacy, and the exact integer costs emitted by costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e9",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "prime-pack",
+          "variant": "prime-pack-9",
+          "params": "only h=21,b=37,d=15,w=32768,n0=1010527350",
+          "costs_sha256": "35a0a61c283dab3e324742e63879e0dd98aa1fc6dee38d125364f4e1d65c9620",
           "headline_point": {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "prime-pack-9",
+            "n0": "1010527350",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "94076963630471",
+              "1369",
+              "1369",
+              "15955695",
+              "15944040",
+              "33411751436700",
+              "777",
+              "11655"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "94076963630471",
+              "1369",
+              "1369",
+              "15955695",
+              "15944040",
+              "33411751436700",
+              "777",
+              "11655"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "7799",
+            "gr": "34979",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
             "kind": "pad",
-            "x": "m23D5",
+            "x": "prime-pack-9",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "9076759",
-            "S": "274877906944",
-            "C": "9076759",
-            "L": "36308680",
-            "P": "1641968041984"
+            "S": "94076963630471",
+            "P": "127488715067171",
+            "W": "60803432",
+            "C": "12432",
+            "L": "42778"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 9076759 at n = 10^9 (pad of m23D5).",
+      "statement": "W = 60803432 at n = 10^9 using the pad conversion for prime-pack-9.",
       "score": {
-        "numerator": "9076759",
+        "numerator": "60803432",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 274877906944 bits at n = 10^9 (pad of m23D5).",
+      "statement": "S = 94076963630471 at n = 10^9 using the pad conversion for prime-pack-9.",
       "score": {
-        "numerator": "274877906944",
+        "numerator": "94076963630471",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 9076759 bits at n = 10^9 (pad of m23D5).",
+      "statement": "C = 12432 at n = 10^9 using the pad conversion for prime-pack-9.",
       "score": {
-        "numerator": "9076759",
+        "numerator": "12432",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 36308680 gates at n = 10^9 (pad of m23D5).",
+      "statement": "L = 42778 at n = 10^9 using the pad conversion for prime-pack-9.",
       "score": {
-        "numerator": "36308680",
+        "numerator": "42778",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 1641968041984 units at n = 10^9 (pad of m23D5).",
+      "statement": "P = 127488715067171 at n = 10^9 using the pad conversion for prime-pack-9.",
       "score": {
-        "numerator": "1641968041984",
+        "numerator": "127488715067171",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Verify the query compiler, check the setup and derivative formulas and emit the native costs.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 9,
         "pts": [
           {
-            "id": "m23D5",
-            "n0": "1102610432",
+            "id": "prime-pack-9",
+            "n0": "1010527350",
             "s1": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "94076963630471",
+              "1369",
+              "1369",
+              "15955695",
+              "15944040",
+              "33411751436700",
+              "777",
+              "11655"
             ],
             "s2": [
-              "274877906944",
-              "277",
-              "277",
-              "9076736",
-              "23",
-              "1367090135040",
-              "23",
-              "9076736"
+              "94076963630471",
+              "1369",
+              "1369",
+              "15955695",
+              "15944040",
+              "33411751436700",
+              "777",
+              "11655"
             ],
-            "gq": "1486",
-            "gr": "36307194",
+            "gq": "7799",
+            "gr": "34979",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
           "kind": "pad",
-          "x": "m23D5",
+          "x": "prime-pack-9",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "9076759",
-          "S": "274877906944",
-          "C": "9076759",
-          "L": "36308680",
-          "P": "1641968041984"
+          "S": "94076963630471",
+          "P": "127488715067171",
+          "W": "60803432",
+          "C": "12432",
+          "L": "42778"
         }
       }
     }
