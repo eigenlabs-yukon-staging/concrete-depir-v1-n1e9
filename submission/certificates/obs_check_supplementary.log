@@ -1,0 +1,5 @@
+{"id": "p01", "K": 30518, "lanes": 32768, "n0": 1000013824, "samples": 18931, "digit_gates": 0, "field_bits": 15, "pairs_checked": 780, "min_observable_samples": 7939, "unrefuted": [], "n_unrefuted": 0}
+{"id": "p02", "K": 30518, "lanes": 32768, "n0": 1000013824, "samples": 18931, "digit_gates": 0, "field_bits": 15, "pairs_checked": 780, "min_observable_samples": 7939, "unrefuted": [], "n_unrefuted": 0}
+{"id": "p03", "K": 30518, "lanes": 32768, "n0": 1000013824, "samples": 18931, "digit_gates": 0, "field_bits": 15, "pairs_checked": 780, "min_observable_samples": 7939, "unrefuted": [], "n_unrefuted": 0}
+{"id": "p04", "K": 30518, "lanes": 32768, "n0": 1000013824, "samples": 18931, "digit_gates": 0, "field_bits": 15, "pairs_checked": 780, "min_observable_samples": 7939, "unrefuted": [], "n_unrefuted": 0}
+{"id": "p05", "K": 30518, "lanes": 32768, "n0": 1000013824, "samples": 18931, "digit_gates": 0, "field_bits": 15, "pairs_checked": 780, "min_observable_samples": 7939, "unrefuted": [], "n_unrefuted": 0}

@@ -1,0 +1,6 @@
+{"id": "p01", "lanes": 32768, "block": 32768, "tiles": 2, "partial_stripe_tiles": 0, "roots": 1, "ok": true}
+{"id": "p02", "lanes": 32768, "block": 32768, "tiles": 2, "partial_stripe_tiles": 0, "roots": 1, "ok": true}
+{"id": "p03", "lanes": 32768, "block": 32768, "tiles": 2, "partial_stripe_tiles": 0, "roots": 1, "ok": true}
+{"id": "p04", "lanes": 32768, "block": 32768, "tiles": 2, "partial_stripe_tiles": 0, "roots": 1, "ok": true}
+{"id": "p05", "lanes": 32768, "block": 32768, "tiles": 2, "partial_stripe_tiles": 0, "roots": 1, "ok": true}
+{"all_pass": true}
