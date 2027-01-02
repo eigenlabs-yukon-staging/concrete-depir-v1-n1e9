@@ -262,35 +262,29 @@ size, §5.1, which is a conversion and is allowed):
 3. gates or reads that can be removed without changing any output on any execution, where removing one means
    connecting each of its consumers instead to a constant or to another existing wire, possibly negated. Only single
    gates and reads are compared with existing wires: this does not ask for minimal circuits. This output-level
-   standard is enforced jointly by the reviewer and the protected checker as follows:
-   - **Reviewer enforcement:** the reviewer rejects dead gates (feeding no output on any execution); standalone NOT
-     gates whose negation can be absorbed into their consuming two-input gate(s); any gate whose own output wire
-     evaluates identically to a constant (`0` or `1`) or to another existing non-descendant wire (or its negation,
-     **except** a NOT gate whose output directly feeds a read address or a circuit output, where negation cannot be
-     absorbed into a consuming two-input gate) on every valid execution (for example, a multiplexer that picks one
-     of two copies of the same bit with a coin always equals the first copy, or a live tautology `v_0 ∨ ¬v_0 ≡ 1`);
-     **any gate or subcircuit whose contribution to every output cancels or is masked off identically on every
-     execution by a local algebraic identity** (for example, XOR-ing a dummy wire `d` into two branches that are
-     later XOR-ed together, `(a ⊕ d) ⊕ (b ⊕ d) = a ⊕ b`, or masking a dummy wire `d` under a disjoint guard,
-     `x ∧ (y ⊕ (¬x ∧ d)) = x ∧ y`) while playing no role in establishing correctness, privacy, or any stated
-     structural invariant of the proof; and removable reads whose output wires feed no gate, read address, or
-     output. The reviewer is not required to run a global observability don't-care (ODC) search, and incidental
-     multi-step arithmetic ODCs inside subcircuits that establish a stated proof invariant are checked mechanically
-     by the checker scan below rather than by manual reviewer search.
-   - **Checker enforcement (shipped scanner):** the protected checker (`checkers/depir_point.py` using
-     `checkers/odc_scan.py`, both shipped in the challenge package so submitters can run the exact same scan
-     locally before uploading) runs an exact single-gate output-level ODC scan at the submission's small-case
-     parameters (inside the 120 s Yukon sandbox for circuits up to `50,000` `(valid_index, active_coin)` vectors;
-     larger analytic boundary parameters are verified by the lab's board checker outside the sandbox). For every
-     reachable counted gate, the scan tests replacement by `{0, 1, a, ¬a, b, ¬b}` (plus any absorbable standalone
-     NOT gate feeding a two-input gate, preserving the exemption for NOT gates feeding only a read address or
-     circuit output) and compares **all** circuit outputs (both queries' wires, answer outputs, and reconstruction
-     output) across **all** valid executions **including all coin assignments `z`**. Any finding rejects the
-     submission and emits structured feedback listing each removable gate, its replacement, and the repaired
-     `(W, S, C, L, P)` costs.
+   standard applies identically to all submissions and is enforced by the reviewer as follows:
+   - Checker scope on these tracks: the protected checker (checkers/depir_point.py) recomputes and checks the declared scores only; it runs no circuit scan here (its input schema has no circuit_scan field). The exact small-case scanner checkers/odc_scan.py is shipped so any solver can run it on its own circuits (full=True adds other-wire replacement). A submission may run it in costs.py's sandbox run (bundling a copy if needed), and the reviewer checks any scan output the submission cites. Kind-3 irredundancy is judged by the reviewer under the rules below.
+   - **Reviewer enforcement at listed parameters (restricted irredundancy required; other-wire may be `OPEN`):**
+     at the listed parameters, the proof must establish **restricted** irredundancy: no dead gates or removable reads
+     feeding no output/address, no absorbable standalone NOT gates, no counted gate whose output evaluates identically
+     to a constant (`0` or `1`) or to one of its own inputs (`a`, `¬a`, `b`, `¬b`) on every valid execution, and no
+     gate or subcircuit whose contribution to every output cancels or is masked off identically on every execution
+     by a local algebraic identity (for example, `(a ⊕ d) ⊕ (b ⊕ d) = a ⊕ b` or `x ∧ (y ⊕ (¬x ∧ d)) = x ∧ y`) while
+     playing no role in establishing correctness, privacy, or a stated structural invariant of the proof.
+     Where the listed-parameter circuit is too large to exhaustively check against arbitrary other non-descendant
+     wires, the submission **may explicitly state listed-parameter other-wire irredundancy as `OPEN`**.
+     - A **disclosed `OPEN`** statement for listed-parameter other-wire irredundancy is **not** grounds for rejection
+       unless the reviewer identifies a **concrete counterexample** (a specific removable counted gate, its
+       replacement constant or non-descendant wire, and why all circuit outputs remain identical on every valid
+       execution).
+     - An **OVERCLAIM** — asserting that listed-parameter other-wire irredundancy is proved or exhaustively certified
+       without valid support — **remains grounds for atomic rejection**.
+     - Any concrete counterexample showing a removable gate (constant, own-input, other-wire, absorbable NOT, or
+       cancelling/masked-junk subcircuit) at any listed point remains grounds for atomic rejection with repair
+       feedback.
    - **Reference-circuit exemption:** the challenge's own reference circuits (`D`, `E`, and `M` in
-     `checker/reference_circuits.py`) are fixed rule charges under §4 and are **exempt** from the submission §5
-     kind-3 scan; the lab prunes them itself (`checker 6.3-fix9`) to be output-level irredundant;
+     `checkers/reference_circuits.py`) are fixed rule charges under §4 and are **exempt** from §5 kind 3;
+     they are maintained output-level irredundant by the benchmark;
 4. **static duplicate reads**: a read node that, on every execution, addresses the same block as another read node,
    so that its wires could be replaced by that node's. Two adaptive reads that coincide only on some executions are
    not padding;
@@ -313,12 +307,12 @@ occupies $S_{X,j}$ bits. Reads in copy $t$ use a constant base, which is free (�
 stored and count in $S_j$ and $P$, but not in $U_j$.
 
 **Reference circuits [review].** Client overheads are charged at the exact size of the circuits built by
-`checker/reference_circuits.py` (`checker 6.3-fix9`, SHA-256 `60b62e8f…`): its shared `Circuit.gate` builder folds
+`checkers/reference_circuits.py` (`checker 6.3-fix9`, SHA-256 `60b62e8f…`): its shared `Circuit.gate` builder folds
 constant inputs, single-argument tables, $f(x, x)$, and $f(x, \neg x)$, and merges identical gates, and all three
 reference constructions (`D`, `E`, `M`) are verified output-level `{0, 1, a, ¬a, b, ¬b}` ODC-irredundant over their
 full $\ell$-bit domains $[0, 2^\ell)$ (where $\ell = \max(1, (n - 1).\text{bit\_length()}) = \lceil\log_2 n\rceil$).
 Because `D` can still have restricted-range ODCs on $[0, n)$ when $n < 2^\ell$, `D`, `E`, and `M` remain explicitly
-exempt from the submission §5 kind-3 scan. Exact closed forms:
+exempt from §5 kind 3. Exact closed forms:
 - $D(n, m)$ (`divmod_constant`, range-aware carry-delta restoring divider): for every $\ell$-bit input $v$, output
   $\lfloor v/m\rfloor$ and $v \bmod m$. Write $k = v_2(m)$, $m_{\mathrm{odd}} = m / 2^k$, $\ell' = \ell - k$, and
   $d = (m_{\mathrm{odd}} - 1).\text{bit\_length()}$. If $m_{\mathrm{odd}} = 1$ (power of two) or $\ell' < d$, then
